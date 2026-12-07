@@ -1,0 +1,1 @@
+</main><footer class="site-footer"><div><strong>CookClass</strong><p>Learn, create and share something delicious.</p></div><p>© <?= date('Y') ?> CookClass. All rights reserved.</p></footer></body></html>

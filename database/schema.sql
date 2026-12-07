@@ -1,0 +1,39 @@
+CREATE DATABASE IF NOT EXISTS cooking_class_booking CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE cooking_class_booking;
+SET FOREIGN_KEY_CHECKS=0;
+DROP TABLE IF EXISTS bookings; DROP TABLE IF EXISTS classes; DROP TABLE IF EXISTS chefs; DROP TABLE IF EXISTS users;
+SET FOREIGN_KEY_CHECKS=1;
+CREATE TABLE users (
+ user_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(80) NOT NULL,
+ email VARCHAR(190) NOT NULL UNIQUE,
+ password_hash VARCHAR(255) NOT NULL,
+ role ENUM('admin','student') NOT NULL DEFAULT 'student',
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+CREATE TABLE chefs (
+ chef_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ full_name VARCHAR(120) NOT NULL,
+ specialty VARCHAR(120) NOT NULL,
+ bio TEXT NULL
+) ENGINE=InnoDB;
+CREATE TABLE classes (
+ class_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ chef_id INT UNSIGNED NOT NULL,
+ title VARCHAR(160) NOT NULL,
+ class_date DATETIME NOT NULL,
+ price DECIMAL(10,2) NOT NULL DEFAULT 0,
+ capacity INT UNSIGNED NOT NULL,
+ CONSTRAINT fk_classes_chef FOREIGN KEY (chef_id) REFERENCES chefs(chef_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+ INDEX idx_classes_date (class_date)
+) ENGINE=InnoDB;
+CREATE TABLE bookings (
+ booking_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ class_id INT UNSIGNED NOT NULL,
+ student_id INT UNSIGNED NOT NULL,
+ booked_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ status ENUM('pending','confirmed','cancelled') NOT NULL DEFAULT 'pending',
+ CONSTRAINT fk_bookings_class FOREIGN KEY (class_id) REFERENCES classes(class_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+ CONSTRAINT fk_bookings_student FOREIGN KEY (student_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE RESTRICT,
+ INDEX idx_booking_class_status (class_id,status), INDEX idx_booking_student (student_id)
+) ENGINE=InnoDB;
